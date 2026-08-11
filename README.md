@@ -14,7 +14,7 @@ flutter run              # pick an iOS simulator or Android emulator
 
 The repo ships Dart source only; `flutter create .` generates the iOS/Android host projects around it (it will not overwrite `lib/` or `pubspec.yaml` dependencies).
 
-The app runs entirely on an in-memory mock backend with six seeded sample events (a public award, an unlisted employee poll, a phone-verified club election, a ranked-choice mural vote, a closed event with final results, and an organizer draft). No server needed.
+Production builds use the PulseVote APIs at `https://pulsevote-api.electrahub.net` by default. For isolated development and deterministic tests, pass `--dart-define=USE_REAL_API=false` to use the seeded in-memory backend.
 
 **Demo credentials:** any registration input is accepted; every OTP field (email, phone, participant verification) accepts any 6-digit code ending in an **even** digit (e.g. `111112`). Odd-ending codes exercise the failure path. The invitation token `demo-invite-2026` resolves to the employee poll.
 
@@ -24,7 +24,7 @@ The app runs entirely on an in-memory mock backend with six seeded sample events
 
 ```bash
 flutter analyze
-flutter test
+flutter test --dart-define=USE_REAL_API=false
 ```
 
 Coverage includes: single/multiple/ranked ballot validation, min/max rules, ranked ordering and reordering, duplicate-ballot response, idempotent submission retry after a simulated network interruption, expired/closed event behavior, result-visibility policy, deep-link parsing, discovery visibility rules, invitation redemption, wizard draft persistence, candidate add/reorder, plus widget tests for the ballot screen (light/dark theme, large text, screen-reader labels, phone-verification gate) and the results screen (live stream, ranked rounds, after-close gating).

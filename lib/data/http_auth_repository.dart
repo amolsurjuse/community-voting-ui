@@ -148,16 +148,46 @@ class HttpAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendPhoneOtp(String phone) async {
-    throw const RepositoryException(
-      'Phone verification is not available from the authentication service yet.',
+    final token = await _secureStore.read(SecureKey.organizerAuthToken);
+    if (token == null) throw const RepositoryException('Sign in again.');
+    final response = await _client.post(
+      _baseUri.resolve('/auth/api/auth/phone-verification/request'),
+      headers: {
+        'content-type': 'application/json',
+        'authorization': 'Bearer $token',
+      },
     );
+    final body = _decode(response);
+    final challengeId = body['challengeId'] as String?;
+    if (challengeId == null) {
+      if (body['phoneVerified'] == true) return;
+      throw const RepositoryException(
+          'Phone verification response was incomplete.');
+    }
+    await _secureStore.write(SecureKey.verificationSessionToken, challengeId);
   }
 
   @override
   Future<Organizer> verifyPhoneOtp(String code) async {
-    throw const RepositoryException(
-      'Phone verification is not available from the authentication service yet.',
+    final token = await _secureStore.read(SecureKey.organizerAuthToken);
+    final challengeId =
+        await _secureStore.read(SecureKey.verificationSessionToken);
+    if (token == null || challengeId == null) {
+      throw const RepositoryException('Request a new phone verification code.');
+    }
+    final response = await _client.post(
+      _baseUri.resolve('/auth/api/auth/phone-verification/verify'),
+      headers: {
+        'content-type': 'application/json',
+        'authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'challengeId': challengeId, 'code': code}),
     );
+    _decode(response);
+    await _secureStore.delete(SecureKey.verificationSessionToken);
+    final updated = _requireCurrent().copyWith(phoneVerified: true);
+    await _storeProfile(updated);
+    return _current = updated;
   }
 
   @override
