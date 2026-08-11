@@ -10,12 +10,12 @@ import 'mock_repositories.dart';
 import 'http_auth_repository.dart';
 import 'http_ballot_repository.dart';
 import 'http_event_repository.dart';
-import 'unavailable_repositories.dart';
+import 'http_reporting_repositories.dart';
 
 const _useRealApi = bool.fromEnvironment('USE_REAL_API', defaultValue: true);
 const _gatewayUrl = String.fromEnvironment(
   'GATEWAY_BASE_URL',
-  defaultValue: 'https://api.pulsevote-electrahub.net',
+  defaultValue: 'https://pulsevote-api.electrahub.net',
 );
 
 /// Shared HTTP client with request/response logging.
@@ -56,6 +56,7 @@ final eventRepositoryProvider = Provider<EventRepository>(
     return _useRealApi
         ? HttpEventRepository(
             gatewayBaseUri: Uri.parse(_gatewayUrl),
+            secureStore: ref.watch(secureStoreProvider),
             client: ref.watch(httpClientProvider),
           )
         : fallback;
@@ -74,18 +75,27 @@ final ballotRepositoryProvider = Provider<BallotRepository>(
 
 final resultsRepositoryProvider = Provider<ResultsRepository>(
   (ref) => _useRealApi
-      ? const UnavailableResultsRepository()
+      ? HttpResultsRepository(
+          gatewayBaseUri: Uri.parse(_gatewayUrl),
+          secureStore: ref.watch(secureStoreProvider),
+          client: ref.watch(httpClientProvider))
       : MockResultsRepository(ref.watch(mockBackendProvider)),
 );
 
 final analyticsRepositoryProvider = Provider<AnalyticsRepository>(
   (ref) => _useRealApi
-      ? const UnavailableAnalyticsRepository()
+      ? HttpAnalyticsRepository(
+          gatewayBaseUri: Uri.parse(_gatewayUrl),
+          secureStore: ref.watch(secureStoreProvider),
+          client: ref.watch(httpClientProvider))
       : MockAnalyticsRepository(ref.watch(mockBackendProvider)),
 );
 
 final activityRepositoryProvider = Provider<ActivityRepository>(
   (ref) => _useRealApi
-      ? const UnavailableActivityRepository()
+      ? HttpActivityRepository(
+          gatewayBaseUri: Uri.parse(_gatewayUrl),
+          secureStore: ref.watch(secureStoreProvider),
+          client: ref.watch(httpClientProvider))
       : MockActivityRepository(ref.watch(mockBackendProvider)),
 );
