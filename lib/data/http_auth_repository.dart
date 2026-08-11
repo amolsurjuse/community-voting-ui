@@ -161,7 +161,8 @@ class HttpAuthRepository implements AuthRepository {
     final challengeId = body['challengeId'] as String?;
     if (challengeId == null) {
       if (body['phoneVerified'] == true) return;
-      throw const RepositoryException('Phone verification response was incomplete.');
+      throw const RepositoryException(
+          'Phone verification response was incomplete.');
     }
     await _secureStore.write(SecureKey.verificationSessionToken, challengeId);
   }
@@ -169,7 +170,8 @@ class HttpAuthRepository implements AuthRepository {
   @override
   Future<Organizer> verifyPhoneOtp(String code) async {
     final token = await _secureStore.read(SecureKey.organizerAuthToken);
-    final challengeId = await _secureStore.read(SecureKey.verificationSessionToken);
+    final challengeId =
+        await _secureStore.read(SecureKey.verificationSessionToken);
     if (token == null || challengeId == null) {
       throw const RepositoryException('Request a new phone verification code.');
     }
